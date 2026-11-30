@@ -149,11 +149,46 @@ const currentClient = (): PrismaClient => {
   return globalForPrisma.prisma;
 };
 
+// An interactive transaction whose callback never ran failed while starting:
+// no connection came free within maxWait ("Unable to start a transaction in
+// the given time") or the connection dropped at BEGIN ("Connection terminated
+// unexpectedly"). Both come from brief Prisma Postgres blips, and nothing was
+// written, so the transaction is retried once after a short pause. Once the
+// callback has run, a failure is rethrown as before. The array form can't
+// tell whether it started, so it is never retried.
+function transactionWithStartRetry(
+  client: PrismaClient
+): PrismaClient["$transaction"] {
+  const run = client.$transaction.bind(client) as (
+    ...args: unknown[]
+  ) => Promise<unknown>;
+  return (async (arg: unknown, ...rest: unknown[]) => {
+    if (typeof arg !== "function") return run(arg, ...rest);
+    let started = false;
+    const body = (tx: unknown) => {
+      started = true;
+      return (arg as (tx: unknown) => unknown)(tx);
+    };
+    try {
+      return await run(body, ...rest);
+    } catch (error) {
+      if (started) throw error;
+      const message = error instanceof Error ? error.message : String(error);
+      logger.warn(
+        `Database: transaction failed to start (${message}); retrying once`
+      );
+      await new Promise((resolve) => setTimeout(resolve, UPSTREAM_RETRY_MS));
+      return run(arg, ...rest);
+    }
+  }) as PrismaClient["$transaction"];
+}
+
 // The same `prisma` every module imports, resolving to the current request's
 // client on each use.
 export const prisma = new Proxy({} as PrismaClient, {
   get(_, prop) {
     const client = currentClient();
+    if (prop === "$transaction") return transactionWithStartRetry(client);
     const value = Reflect.get(client, prop, client);
     return typeof value === "function" ? value.bind(client) : value;
   },
