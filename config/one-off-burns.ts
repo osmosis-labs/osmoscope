@@ -57,4 +57,12 @@ export const ONE_OFF_BURNS: OneOffBurn[] = [
       "Liquidity SubDAO burn of the OSMO left after the bOSMO resolution payout (Prop 1049)",
     txHash: "408701E6DB938B733C07855A0A9A7E8969DA7C67EDF933FD13779F06D21A0FCF",
   },
+  {
+    // Sent by the v33 upgrade handler at the upgrade height, so there is no tx.
+    time: "2026-12-18T14:51:00Z",
+    height: 78391000,
+    amount: 478_602.533845,
+    label:
+      "v33 upgrade burn of the Levana and NeutrOsmosis subDAO OSMO (Props 1003 and 1050)",
+  },
 ];
