@@ -40,11 +40,11 @@
     "@octokit/rest": "^22.0.1",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-query": "^5.109.0",
     "bech32": "^2.0.0",
     "clsx": "^2.1.1",
     "dotenv": "^18.0.10",
-    "lru-cache": "^11.6.4",
+    "lru-cache": "^11.6.8",
     "modern-screenshot": "^4.7.0",
     "next": "16.5.3",
     "pg": "^8.23.1",
@@ -74,7 +74,7 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   },
   "resolutions": {
     "react-is": "^19.3.1",
